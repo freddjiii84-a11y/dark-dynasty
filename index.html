@@ -1487,10 +1487,10 @@ document.addEventListener('touchend',e=>{if(state==='play'&&!e.target.closest('#
 
 // ==== Four levels, and bosses that fight back ====
 const LVL=[
- {n:'Easy',d:'Bosses are slower and you get more hearts',hp:.75,guard:.5,hits:8,tire:4.4,slow:1.3,warn:1.3,dmg:.7,mv:.35,hearts:140,foe:.9,ls:5,brk:.5},
- {n:'Normal',d:'You have to dodge. Bosses fight in three stages',hp:1,guard:.28,hits:5,tire:3.3,slow:1,warn:1,dmg:1,mv:.5,hearts:100,foe:1,ls:7,brk:.34},
- {n:'Hard',d:'Faster bosses, fewer hearts, less time to hit back',hp:1.05,guard:.16,hits:4,tire:2.6,slow:.8,warn:.85,dmg:1.3,mv:.8,hearts:80,foe:1.2,ls:9,brk:.26},
- {n:'Legend',d:'One mistake really hurts',hp:1.12,guard:.13,hits:3,tire:2.4,slow:.66,warn:.72,dmg:1.7,mv:1,hearts:60,foe:1.4,ls:11,brk:.2}];
+ {n:'Easy',d:'Bosses are slower and you get more hearts. You still have to dodge',hp:.75,guard:.06,hits:5,tire:4,slow:1.2,warn:1.3,dmg:.85,mv:.35,hearts:140,foe:.9,ls:5,brk:.36},
+ {n:'Normal',d:'You have to dodge. Bosses fight in three stages',hp:1,guard:.06,hits:5,tire:3.3,slow:1,warn:1,dmg:1,mv:.5,hearts:100,foe:1,ls:7,brk:.34},
+ {n:'Hard',d:'Faster bosses, fewer hearts, less time to hit back',hp:.8,guard:.08,hits:4,tire:3.4,slow:.8,warn:.85,dmg:1.3,mv:.8,hearts:80,foe:1.2,ls:9,brk:.26},
+ {n:'Legend',d:'One mistake really hurts',hp:.75,guard:.08,hits:3,tire:3.2,slow:.66,warn:.72,dmg:1.7,mv:1,hearts:60,foe:1.4,ls:11,brk:.2}];
 let lvPref=clamp(load('dd-df')??1,0,3);const legOpen=()=>!!(load('dd-leg')||saved?.saved);
 const lvN=()=>game==='story'&&G&&!TUT?G.df??(G.df=lvPref):lvPref,LV_=()=>LVL[lvN()];
 function setLvl(n){lvPref=n;store('dd-df',n);if(saved&&!TUT){const was=saved.df??1;if(was!==n){saved.df=n;if(saved.S)saved.S.max=Math.max(40,saved.S.max+LVL[n].hearts-LVL[was].hearts);store('dd-story2',saved)}}}
@@ -1501,7 +1501,10 @@ const survB=survival;survival=function(c){survB(c);if(!c)hearts_()};
 const rescueB=rescue;rescue=function(...a){store('dd-leg',1);return rescueB(...a)};
 const plays=()=>game!=='versus'&&!TUT;
 const foeB=foe;foe=function(k,far){const n=foes.length;foeB(k,far);if(plays())for(const f of foes.slice(n))if(!f.boss){f.hp*=LV_().foe;f.max*=LV_().foe}};
-const ouchB=ouch;ouch=function(d,o,force){if(plays()&&!RD)d*=LV_().dmg*(o.ctl==='ai'?.6:1);return ouchB(d,o,force)};
+const ouchB=ouch;ouch=function(d,o,force){if(plays()&&!RD)d*=LV_().dmg*(o.ctl==='ai'?.6:1);const h=o.hp,R=ouchB(d,o,force);if(o.ctl!=='ai'&&h-o.hp>=4&&plays()&&!RD)gotMe();return R};
+// you only earn an opening by dodging: if he hits you, his guard fills back up and he does not get tired
+function gotMe(){const f=foes.find(e=>e.boss&&!e.dead&&e.bup);if(!f)return;f.got=1;f.gt=time;if(!(f.tir>0)){f.brk=0;f.hits=0;f.dg=0}}
+const earned=(f,t)=>{if(!f.got){tired(f,t);return}f.got=0;f.T_=2.6*LV_().slow;f.cd=Math.max(f.cd||0,.8);f.miss=(f.miss||0)+1;say(f.miss%2?'He got you! Dodge the big attack to make him tired':'No opening! Watch the circles and move',1.7)};
 // ---- what each boss is like ----
 const BUP={
  golem:{hp:1.75,weak:['water','sky'],tip:'Water makes rock crumbly. Fisto’s combos crack his armor fastest!'},
@@ -1548,7 +1551,7 @@ function lastStand(f){stopMoves(f);f.ls=1;f.lt_=LV_().ls;f.tir=0;f.qq=[];f.nx=.9
 const LSK={golem:'rock',beast:'splash',king:'bolt',clamps:'splash',drill:'rock',serp:'splash',dragon:'burn'};
 function standTick(f,dt){f.lt_-=dt;f.nx-=dt;f.blk=.2;if(Math.random()<dt*20)ev('spark',{x:f.x+rnd(-f.r,f.r),y:f.y+rnd(-f.r,f.r),up:3});if(f.nx<0&&f.lt_>.9){f.n=(f.n||0)+1;f.nx=Math.max(.75,1.25*LV_().slow);const k=LSK[f.kind],s=f.n%4;s===0?spokes(f,7,rnd(0,1),k,13):s===1?rainAt(f,3,.25,46,k,13):s===2?crossB(f,k,13,0):ringB(f,16,170,0)}
  if(f.lt_<=0&&!f.qq.length&&!HZ.some(z=>!z.who)&&!SAFE){f.ls=2;f.daze=7;f.blk=0;f.hp=Math.min(f.hp,f.max*.1);f.rush=0;bad=[];sfx('rise',.7);sfx('slam',2);shake=14;say('You did it! Finish it!',2.4);for(const o of P)o.pw=Math.min(100,o.pw+20)}}
-function tired(f,t){f.tir=t;f.T_=[7.5,7,6.5][f.stg]*LV_().slow;f.hits=0;f.brk=0;f.rush=0;sfx('love');say('He’s tired! Hit him now!',1.4)}
+function tired(f,t){f.tir=t;f.od=0;f.T_=[7.5,7,6.5][f.stg]*LV_().slow;f.hits=0;f.brk=0;f.rush=0;sfx('love');say('He’s tired! Hit him now!',1.4)}
 const bBusy=f=>f.dive>0||f.pop_>0||f.shell>0||f.rush>0||f.wu>0||f.dash>0||f.charge>0||f.hop>0||f.throwT>0;
 function stageUp(f){stopMoves(f);f.stg++;f.tir=0;f.hits=0;f.brk=0;f.qq=[];SAFE=null;noCopies();f.T_=(f.bup.own?9:2.4)*LV_().slow;for(const z of HZ)if(!z.who)z.done=1;HZ=HZ.filter(z=>!z.done);
  if(f.kind==='king'&&f.stg===2){f.ph=1;f.big=0;f.sp*=1.1;kingTurn(f)}else phase(f,f.kind==='king'?0:f.stg,NAMES[f.kind][f.stg-1]);f.blk=1;if(f.beach>0)f.beach=.7;if(f.down>0)f.down=.7}
@@ -1556,20 +1559,27 @@ function stageUp(f){stopMoves(f);f.stg++;f.tir=0;f.hits=0;f.brk=0;f.qq=[];SAFE=n
 const harmB=harm;harm=function(f,d,o,big,im){
  if(f.clone&&!f.dead){harmB(f,d,o,big,im);if(f.dead)ev('blink',{x:f.x,y:f.y});return}
  if(!f.boss||!f.bup||f.dead||im?.fin||f.gone||f.daze>0||f.dive>0){const was=f.dead;harmB(f,d,o,big,im);if(f.boss&&f.dead&&!was){noCopies();HZ=[];SAFE=null;bad=[]}return}
- const own=o.ctl!=='ai',p=im?.p??(big?2:.4),B=f.bup,L=LV_();
+ const own=o.ctl!=='ai';if(own){if(im?.p!==1.8)f.lh=time}else d*=.35;const p=im?.p??(big?2:.4),B=f.bup,L=LV_();
  if(f.ls){f.flash=.04;ev('spark',{x:f.x,y:f.y,up:2});sfx('hit',0);if(own&&msgT<=0)say('He can’t be hurt right now. Dodge!',1.1);return}
+ if(f.bigT&&!(f.tir>0)&&!im?.help){f.flash=.03;ev('spark',{x:f.x,y:f.y});sfx('hit',0);if(own&&++f.bh>=2&&!f.got){f.got=1;if(msgT<=0)say('Stop punching! Move!',1.1)}return}
  if(f.blk>0||f.tir<=0&&SAFE){f.flash=.03;ev('spark',{x:f.x,y:f.y});sfx('hit',0);return}
  if(B.own){if(!(f.beach>0||f.down>0))return harmB(f,d,o,big,im);f.flo=0}
- else if(!B.free&&!(f.tir>0)&&!im?.help){d*=B.duel?Math.max(.5,L.guard):L.guard;f.hc=1.6;f.hits+=own?1:.35;const w=B.weak.includes(o.who)&&p>=1.9;f.brk+=(p>=1.9?w?L.brk:L.brk*.3:0)*(own?1:.25);
+ else if(!B.free&&!(f.tir>0)&&!im?.help){d*=B.duel?(time-f.gt<4?.1:.3):L.guard;f.hc=1.6;f.hits+=own?1:.35;const w=B.weak.includes(o.who)&&p>=1.9;if(f.dg>time&&f.hits<=L.hits+1)f.brk+=(p>=1.9?w?L.brk:L.brk*.3:0)*(own?1:.25);
   if(f.brk>=1&&!B.duel){harmB(f,d,o,big,im);f.qq=[];for(const z of HZ)if(!z.who)z.done=1;HZ=HZ.filter(z=>!z.done);stopMoves(f);tired(f,L.tire+1.4);say('Guard broken! Hit him!',1.4);sfx('slam',2);hs=.12;shake=14;return}
   if(f.hits>=L.hits&&!bBusy(f)&&!f.qq.length){f.hits=0;swat(f)}}
+ if(B.free&&own&&!im?.help){f.hc=1.6;d*=time-f.gt<3?.12:1.25;if(++f.hits>=L.hits-1){f.hits=0;slamRing(f);if(msgT<=0)say('Bubble burst! Back up!',.9)}}
+ // one opening is worth part of a stage, so you have to earn more than one
+ if(f.tir>0&&!B.duel&&!B.own){const m=f.max/3*[.42,.6,.8,.9][lvN()];f.od=(f.od||0)+d;if(f.od>=m&&f.tir>.35){f.tir=.35;if(own&&msgT<=0)say('He’s back up! Dodge again',1.1)}}
  const lim=B.duel?f.stg?0:f.max*.62:f.max*[2/3,1/3,.14][f.stg];
  if(lim&&f.hp-d<=lim){d=Math.max(0,f.hp-lim);harmB(f,d,o,big,im);f.stun=0;if(f.dead||f.gone)return;if(!B.duel&&f.stg>1)lastStand(f);else stageUp(f);return}
  harmB(f,d,o,big,im);if(!(f.tir>0)&&!B.own)f.stun=0};
+// every big attack starts with a slam right around him, so you can't just stand there and punch
+const inRing=(f,r)=>P.filter(p=>p.ctl!=='ai'&&!p.down&&dist(p,f)<r+14);
+function slamRing(f){const t=.75*Math.max(.85,wt());HZ.push({x:f.x,y:f.y,r:f.r+64,t,m:t,dmg:14,k:'bash',in:inRing(f,f.r+64)})}
 // too many hits in a row: he blocks and swings back. The ring shows first.
 function swat(f){f.blk=1;if(f.kind==='rival'){const o=aimAt(f),a=o.aim+Math.PI,x=o.x+Math.cos(a)*74,y=o.y+Math.sin(a)*74;ev('blink',{x:f.x,y:f.y});sfx('zap');if(!hitTile(x,y,f.r,f)){f.x=x;f.y=y;ev('blink',{x,y})}f.charge=.45*wt();return}
- if(f.kind==='jest')return;f.throwT=.5;sfx('growl',1);HZ.push({x:f.x,y:f.y,r:f.r+62,t:.55*Math.max(.8,wt()),m:.55*Math.max(.8,wt()),dmg:15,k:'bash'});if(msgT<=0)say('He blocked! Back up!',.9)}
-const stepHazB=stepHaz;stepHaz=function(dt){const b=HZ.filter(z=>z.k==='bash'&&z.t<=dt);stepHazB(dt);for(const z of b)for(const p of P)if(!p.down&&dist(p,z)<z.r+14){const a=Math.atan2(p.y-z.y,p.x-z.x);p.mv=null;for(let i=0;i<9;i++)move(p,Math.cos(a)*9,Math.sin(a)*9)}stepSafe(dt)};
+ if(f.kind==='jest')return;f.throwT=.5;sfx('growl',1);HZ.push({x:f.x,y:f.y,r:f.r+62,t:.55*Math.max(.8,wt()),m:.55*Math.max(.8,wt()),dmg:15,k:'bash',in:inRing(f,f.r+62)});if(msgT<=0)say('He blocked! Back up!',.9)}
+const stepHazB=stepHaz;stepHaz=function(dt){const b=HZ.filter(z=>z.k==='bash'&&z.t<=dt);stepHazB(dt);for(const z of b)for(const p of P)if(!p.down&&dist(p,z)>=z.r+14){if(z.in?.includes(p)&&!(time-(bossOf()?.lh??-9)<.4)){const f=bossOf();if(f&&!f.bup.own&&!(f.tir>0)&&!(time-f.gt<4)){f.dg=time+[5,5,5,4.5][lvN()];if(msgT<=0&&!f.bigT)say('Nice dodge! Now crack his guard!',1.1)}}}else if(!p.down){const a=Math.atan2(p.y-z.y,p.x-z.x);p.mv=null;for(let i=0;i<9;i++)move(p,Math.cos(a)*9,Math.sin(a)*9)}stepSafe(dt)};
 // ---- what he does each moment ----
 const stepFoeB=stepFoe;stepFoe=function(f,dt){
  if(f.clone&&!f.dead){f.nx-=dt;if(f.nx<0){f.nx=2.6*LV_().slow;const o=near1(f);if(o)haz(o.x,o.y,40,.9,9,'bolt')}return stepFoeB(f,dt)}
@@ -1582,11 +1592,11 @@ const stepFoeB=stepFoe;stepFoe=function(f,dt){
   if(SAFE){f.flash-=dt;return}if(!f.tired&&!(f.beach>0)&&!(f.down>0)&&f.at>0)f.at-=dt*(1/L.slow-1);const r=stepFoeB(f,dt);f.flo=0;if(f.n>n&&!f.tired&&f.stg){const X=BIGS[f.kind][f.stg];if(f.n%2===0){f.cy=(f.cy||0)+1;X[f.cy%X.length](f);f.at+=.9}}return r}
  if(f.ls===1){f.flash-=dt;f.throwT=.35;f.walk+=dt*2;return standTick(f,dt)}
  if(f.tir>0){f.flash-=dt;f.stun=0;f.throwT=0;f.tir-=dt;if(Math.random()<dt*5)ev('spark',{x:f.x+rnd(-20,20),y:f.y-10,up:2});if(f.tir<=0){f.tir=0;f.cd=B.duel?.4:1;f.sk=Math.max(f.sk||0,1);sfx('growl',1);for(const p of P)if(dist(p,f)<f.r+70){const a=Math.atan2(p.y-f.y,p.x-f.x);for(let i=0;i<6;i++)move(p,Math.cos(a)*8,Math.sin(a)*8)}}return}
- if(f.cl){const left=foes.filter(e=>e.clone&&!e.dead).length;f.clT-=dt;f.blk=.2;if(!left||f.clT<=0){f.cl=0;f.blk=0;noCopies();tired(f,left?L.tire*.6:L.tire+1.2)}else{f.flash-=dt;f.throwT=.35;return}}
- if(f.bigT){f.flash-=dt;f.throwT=.35;f.stun=0;if(!f.qq.length&&!f.cl&&!SAFE&&!HZ.some(z=>!z.who&&z.k!=='bash')){f.bigT=0;f.throwT=0;if(f.stg<3)tired(f,L.tire)}return}
- f.T_-=dt;if(f.T_<0&&!B.duel&&!bBusy(f)&&!(f.stun>0)){const X=BIGS[f.kind][f.stg];f.cy=(f.cy??-1)+1;f.bigT=1;f.throwT=.35;f.rush=0;X[f.cy%X.length](f);return}
+ if(f.cl){const left=foes.filter(e=>e.clone&&!e.dead).length;f.clT-=dt;f.blk=.2;if(!left||f.clT<=0){f.cl=0;f.blk=0;noCopies();left?earned(f,L.tire*.6):tired(f,L.tire+1.2)}else{f.flash-=dt;f.throwT=.35;return}}
+ if(f.bigT){f.flash-=dt;f.throwT=.35;f.stun=0;if(!f.qq.length&&!f.cl&&!SAFE&&!HZ.some(z=>!z.who&&z.k!=='bash')){f.bigT=0;f.throwT=0;if(f.stg<3)earned(f,L.tire)}return}
+ f.T_-=dt;if(f.T_<0&&!B.duel&&!bBusy(f)&&!(f.stun>0)){const X=BIGS[f.kind][f.stg];f.cy=(f.cy??-1)+1;f.bigT=1;f.got=f.bh=0;f.throwT=.35;f.rush=0;X[f.cy%X.length](f);slamRing(f);return}
  if(B.duel&&f.stg&&f.T_<0&&!bBusy(f)){f.T_=4.5*L.slow;BIGS[f.kind][1][0](f)}
- if(f.throwT>0&&f.kind!=='golem'&&f.kind!=='drill'){f.throwT-=dt;f.flash-=dt;f.stun=0;return}const R_=(1/L.slow)*[1,1.12,1.25][Math.min(2,f.stg)]-1;if(f.sk>0)f.sk-=dt*R_;f.cd-=dt*R_;if(f.wu>0){f.wu-=dt;f.flash-=dt;f.stun=0;return}const sh=f.shell>0,dn=f.dn_,ru=f.rush>0,da=f.dash>0;stepFoeB(f,dt);if(da&&!(f.dash>0)&&f.kind==='rival')f.tir=L.tire*.5;if(!ru&&f.rush>0&&f.rc!=null){const m=f.wu=.6*Math.max(.8,L.warn);sfx('rise',m);for(let i=1;i<5;i++)HZ.push({x:f.x+f.rc*i*52,y:f.y+f.rs*i*52,r:f.r*.8,t:m+i*.08,m:m+i*.08,dmg:0,k:'mark'})}if((sh&&!(f.shell>0)||dn&&!f.dn_)&&f.stun>0){f.stun=0;f.tir=L.tire*.55}};
+ if(f.throwT>0&&f.kind!=='golem'&&f.kind!=='drill'){f.throwT-=dt;f.flash-=dt;f.stun=0;return}const R_=(1/L.slow)*[1,1.12,1.25][Math.min(2,f.stg)]-1;if(f.sk>0)f.sk-=dt*R_;f.cd-=dt*R_;if(f.wu>0){f.wu-=dt;f.flash-=dt;f.stun=0;return}const sh=f.shell>0,dn=f.dn_,ru=f.rush>0,da=f.dash>0;stepFoeB(f,dt);if(da&&!(f.dash>0)&&f.kind==='rival')f.tir=time-f.gt<4?0:L.tire*.5;if(!ru&&f.rush>0&&f.rc!=null){const m=f.wu=.6*Math.max(.8,L.warn);sfx('rise',m);for(let i=1;i<5;i++)HZ.push({x:f.x+f.rc*i*52,y:f.y+f.rs*i*52,r:f.r*.8,t:m+i*.08,m:m+i*.08,dmg:0,k:'mark'})}if((sh&&!(f.shell>0)||dn&&!f.dn_)&&f.stun>0){f.stun=0;f.tir=time-f.gt<4?0:L.tire*.55}};
 // ---- if he beats you: right back to the fight ----
 const lostB=lost;lost=function(){const f=bossOf();LOST=0;if(game!=='story'||!f)return lostB();const keep=lvN()<2&&!f.bup.duel?Math.min(2,f.stg):0;lostB();
  pop('Knocked out!',keep?'Good fight! You start again at stage '+(keep+1)+' of 3.':'Good try! Watch for the circles, dodge, then hit when he’s tired.'+(lvN()?' You can pick an easier level in Options.':''),'Fight again',()=>revive(f,keep))};
@@ -1722,8 +1732,8 @@ NAMES.gale=['Goldwing is shaking his head!','The crown is cracking!'];LSK.gale='
 BIGS.gale=[[f=>{say('Feather storm! Find the gap!',1.4);for(let i=0;i<3;i++)ringB(f,16,170,i*.8)}],[f=>{say('Wing sweep! Run around him!',1.4);sweepB(f,'bolt',14,0,1);sweepB(f,'bolt',14,1.7,-1)},f=>{say('Purple rain! Keep moving!',1.4);rainAt(f,8,.32,48,'bolt',14)}],[f=>safeSpots(f,0,'SKY STORM! Get in the light!'),f=>{say('Feather storm! Find the gap!',1.4);for(let i=0;i<4;i++)ringB(f,18,180,i*.68)},f=>{say('Wing sweep! Run around him!',1.4);sweepB(f,'bolt',14,0,1);for(let i=0;i<2;i++)ringB(f,16,170,1.6+i*.7)}]];
 // he flies up, his shadow follows you, then he drops
 function galeTick(f,dt){const o=near1(f);if(!o||f.fly||f.lie>0||f.get>0||f.stun>0||f.daze>0||f.dead)return stepFoeK(f,dt);f.ph??=0;f.sk=(f.sk??2.4)-dt;
- if(f.dive>0){f.dive-=dt;f.flash-=dt;const a=Math.atan2(o.y-f.y,o.x-f.x),d=dist(o,f);if(f.dive>.75&&d>6)move(f,Math.cos(a)*Math.min(d,240*dt),Math.sin(a)*Math.min(d,240*dt));if(f.dive<=.75&&!f.up_){f.up_=1;haz(f.x,f.y,92,.74,18,'rock');sfx('rise',.7)}if(f.dive<=0){f.dive=0;f.up_=0;f.pop_=0;sfx('boom');shake=18;f.sk=3;f.cd=1;if(f.bup)tired(f,LV_().tire*.75)}return}
- if(f.sk<0&&!(f.throwT>0)){f.n=(f.n||0)+1;f.sk=f.ph?2.3:2.9;if(f.n%3===0){f.dive=2.5;f.up_=0;sfx('swing',3);say('He’s above you! Move!',1.2);return}f.throwT=.5;fan(f,o,f.ph?7:5,235,10,.26)}stepFoeK(f,dt)}
+ if(f.dive>0){f.dive-=dt;f.flash-=dt;const a=Math.atan2(o.y-f.y,o.x-f.x),d=dist(o,f);if(f.dive>.75&&d>6)move(f,Math.cos(a)*Math.min(d,240*dt),Math.sin(a)*Math.min(d,240*dt));if(f.dive<=.75&&!f.up_){f.up_=1;haz(f.x,f.y,92,.74,18,'rock');sfx('rise',.7)}if(f.dive<=0){f.dive=0;f.up_=0;f.pop_=0;sfx('boom');shake=18;f.sk=3;f.cd=1;if(f.bup){if(time-f.lh<3||time-f.gt<4)f.got=1;earned(f,LV_().tire*.6)}}return}
+ if(f.sk<0&&!(f.throwT>0)){f.n=(f.n||0)+1;f.sk=f.ph?2.3:2.9;if(f.n%3===0){f.dive=2.5;f.got=0;f.up_=0;sfx('swing',3);say('He’s above you! Move!',1.2);return}f.throwT=.5;fan(f,o,f.ph?7:5,235,10,.26)}stepFoeK(f,dt)}
 // ---- movies ----
 const stepCutK=stepCut;stepCut=function(dt){INF+=clamp(infT-INF,-dt*.7,dt*.45);return stepCutK(dt)};
 function kradStart(cb){const go=()=>{enter('c4a');fade=1;cb()};if(!G3?.ready||lost3)return cb();const X=10,Y=6;foes=[];const night=c=>{INF=infT=1};let th=0;
@@ -1785,7 +1795,7 @@ function royalOut(){G.f.mgone=1;for(const p of P)if(p.who==='smoke'){p.who=HEROE
 const chStartC=chStart;chStart=function(n){if(n===5&&G){G.f.mom=1;delete G.f.mgone}if(n!==5&&G)delete G.f.mgone;return chStartC(n)};
 // ---- the Mirror Charm: punch a shot and it goes back ----
 let RFL=[],KBM=[];function mirrorTick(dt){if(G?.f.mshield&&game==='story')for(const o of P){if(o.down||!(o.mv||o.punch>0))continue;bad=bad.filter(b=>{if(dist(b,o)>62)return true;const f=foes.filter(f=>!f.dead).sort((p,q)=>dist(p,b)-dist(q,b))[0],a=f?Math.atan2(f.y-b.y,f.x-b.x):Math.atan2(-b.vy,-b.vx);RFL.push({x:b.x,y:b.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520,l:1.6,o});sfx('zap');beep(1200,.14,'triangle',.07,1900);ev('ring',{x:b.x,y:b.y});if(o.ctl!=='ai'&&!(chap_.mir>2)){chap_.mir=(chap_.mir||0)+1;say('Bounced it back!',.9)}return false})}
- for(const r of RFL){r.x+=r.vx*dt;r.y+=r.vy*dt;r.l-=dt;for(const f of[...foes])if(!f.dead&&r.l>0&&dist(f,r)<f.r+16){r.l=0;harm(f,2.6*S.power,r.o,1,{a:Math.atan2(r.vy,r.vx),p:1.8});if(f.bup&&!(f.tir>0)&&!f.ls){f.brk=(f.brk||0)+.2;if(f.brk>=1&&!bBusy(f)&&!(f.bm>0)){f.qq=[];stopMoves(f);tired(f,LV_().tire+1);say('Guard broken! Hit him!'.replace('him',f.kind==='queen'?'the crown':'him'),1.4)}}ev('spark',{x:f.x,y:f.y,up:2})}}RFL=RFL.filter(r=>r.l>0)}
+ for(const r of RFL){r.x+=r.vx*dt;r.y+=r.vy*dt;r.l-=dt;for(const f of[...foes])if(!f.dead&&r.l>0&&dist(f,r)<f.r+16){r.l=0;harm(f,2.6*S.power,r.o,1,{a:Math.atan2(r.vy,r.vx),p:1.8});if(f.bup&&!(f.tir>0)&&!f.ls&&!(time-f.gt<4)&&!(time-f.lh<1)){f.brk=(f.brk||0)+.2;if(f.brk>=1&&!bBusy(f)&&!(f.bm>0)){f.qq=[];stopMoves(f);tired(f,LV_().tire+1);say('Guard broken! Hit him!'.replace('him',f.kind==='queen'?'the crown':'him'),1.4)}}ev('spark',{x:f.x,y:f.y,up:2})}}RFL=RFL.filter(r=>r.l>0)}
 // ---- Queen Royalty ----
 BUP.queen={hp:1.45,weak:['love','fire'],tip:'She can still hear Lady Love! Her combos crack the crown fastest'};NAMES.queen=['The black crown is cracking!','The crown is almost off!'];LSK.queen='bolt';
 const crownAt=(x,y,r,t,d)=>haz(x,y,r,t,d,'crown');
@@ -1799,7 +1809,7 @@ const beam=(f,off,w,t,l,dmg,tr=0,ch=0)=>{const o=aimAt(f);t*=LV_().warn;KBM.push
 BIGS.krad=[[f=>{say('Purple rain! Keep moving!',1.4);rainAt(f,7,.36,50,'bolt',14)}],[f=>{say('Fist beams! Slide to the side!',1.4);for(let i=0;i<4;i++)after(f,i*.85,()=>{beam(f,-21,17,.72,.3,14);beam(f,21,17,.72,.3,14)})},f=>{say('Ground crack! Stand between the lines!',1.5);const r=rnd(0,1);spokes(f,6,r,'bolt',14);spokes(f,6,r+TAU/12,'bolt',14,1.25)}],[]];
 function beamTick(dt){for(const b of KBM){const f=b.f;if(!foes.includes(f)||f.dead||f.gone||f.tir>0){b.l=-1;continue}const o=aimAt(f);if(b.t>0){if(b.t>.35||b.ch){const d=Math.atan2(o.y-f.y,o.x-f.x)-b.a,q=Math.atan2(Math.sin(d),Math.cos(d));b.a+=clamp(q,-1,1)*Math.min(1,dt*(b.ch?1.8:3.2))}b.t-=dt;if(b.t<=0){sfx('zap');sfx('boom');shake=b.ch?22:10;kc={a:b.a,p:b.ch?2:1}}continue}
   b.l-=dt;if(b.tr){const d=Math.atan2(o.y-f.y,o.x-f.x)-b.a,q=Math.atan2(Math.sin(d),Math.cos(d));b.a+=Math.sign(q)*Math.min(Math.abs(q),b.tr*dt)}const c=Math.cos(b.a),s=Math.sin(b.a),x=f.x-s*b.off,y=f.y+c*b.off;for(const p of P){if(p.down||p.inv>0)continue;const u=(p.x-x)*c+(p.y-y)*s,v=Math.abs(-(p.x-x)*s+(p.y-y)*c);if(u>0&&v<b.w+p.r*.7)ouch(b.dmg,p)}
-  if(b.l<=0&&b.ch&&f.bup){tired(f,LV_().tire*1.1)}}KBM=KBM.filter(b=>b.l>0)}
+  if(b.l<=0&&b.ch&&f.bup){earned(f,LV_().tire*1.1)}}KBM=KBM.filter(b=>b.l>0)}
 function kradTick(f,dt){const o=near1(f);if(!o||f.fly||f.lie>0||f.get>0||f.stun>0||f.daze>0||f.dead)return stepFoeC(f,dt);f.ph??=0;if(f.bm>0){f.bm-=dt;f.flash-=dt;f.walk+=dt;return}f.sk=(f.sk??2)-dt;if(f.sk<0&&!(f.throwT>0)){f.n=(f.n||0)+1;f.sk=f.ph?1.7:2.2;const k=f.n%4;if(k===1||k===3&&f.ph){beam(f,-21,17,.85,.35,14);beam(f,21,17,.85,.35,14);sfx('rise',.8);return}if(k===2||k===3){f.throwT=.5;fan(f,o,f.ph?7:5,225,10,.26);return}beam(f,0,46,1.55,1,20,f.ph?.5:.32,1);say('His chest cannon! RUN!',1.4);sfx('rise',1.5);return}stepFoeC(f,dt)}
 const stepFoeC=stepFoe;stepFoe=function(f,dt){return f.kind==='queen'?queenTick(f,dt):f.kind==='krad'?kradTick(f,dt):stepFoeC(f,dt)};
 const stopMovesC=stopMoves;
