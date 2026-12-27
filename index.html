@@ -1708,7 +1708,7 @@ const lkdK=lkd;lkd=e=>e.k==='cure'?(G.f['cu_'+here]&&(!room.song||G.f['s_'+here]
 const enterK=enter;enter=function(...a){FREED=[];CRWN=[];SPR=0;const was=INF;const r=enterK(...a);infT=G&&inCh()&&(room.sick&&!G.f['cu_'+here])?1:0;if(!(was>.5&&infT))INF=infT;if(inCh()&&room.spread&&!cured())SPR=room.spread;return r};
 function freeHy(f,o){if(f.freed)return;f.freed=1;f.dead=1;foes=foes.filter(e=>e!==f);if(kill?.f===f)kill=null;for(const p of P)if(p.mv?.f===f)p.mv.f={...f,dead:1};const n=hyN(f.kind);CRWN.push({x:f.x,y:f.y,z:1.7,vx:rnd(-90,90),vy:rnd(-60,60),vz:6.5,t:0});FREED.push({hv:'cur'+n,x:f.x,y:f.y,t:0,a:f.fa??HF});ev('spark',{x:f.x,y:f.y,up:2});burst(f.x,f.y,'#e2b8ff',12);sfx('slam',0);sfx('love');S.coins+=f.pay||2;for(const p of P)if(!p.down)p.pw=Math.min(100,p.pw+8);if(o?.ctl!=='ai'||msgT<=0)say(['Pip: Huh? Where am I?','Coach Vega: Whoa! Was I asleep?','Boulder Bo: Did somebody hit my hat?','Mae: Thank you, heroes!','Captain Reef: Shiver me toes!','Coral: I had the worst dream!','Flint: My head feels lighter!','Sunny: My cupcakes! Are they burning?','Nova: Whoa, who stopped the music?','Jay: Dude. Best nap ever.'][n],1.3)}
 const harmK=harm;harm=function(f,d,o,big,im){if(f.kind==='gale'&&f.dive>0)return;if(!isHy(f))return harmK(f,d,o,big,im);if(f.dead||f.nohit>time)return;f.nohit=time+.08;const p=im?.p??(big?2:.4);f.met=1;f.flash=.06;f.stun=Math.max(f.stun||0,.35);const a=im?.a??Math.atan2(f.y-(o?.y??f.y),f.x-(o?.x??f.x));for(let i=0;i<3;i++)move(f,Math.cos(a)*(3+p*2),Math.sin(a)*(3+p*2));ev('hit',{x:f.x,y:f.y,z:1.5,a,p:Math.min(1,p*.5),who:o?.who||'none',f,big:p>1?1:0});sfx('hit',p>1?1:0);if(o?.pw!=null&&o.ctl!=='ai')o.pw=Math.min(100,o.pw+4);
- f.cr=(f.cr??3)-(p>=1.9||im?.fin||big?3:p>=.9?1.5:1)*(G?.f.cbreak?2.2:1)*(o?.ctl==='ai'?.5:1);if(f.cr<=0)freeHy(f,o)};
+ const cr0=f.cr??3;f.cr=cr0-(p>=1.9||im?.fin||big?3:p>=.9?1.5:1)*(G?.f.cbreak?2.2:1)*(o?.ctl==='ai'?.5:1);num(f,Math.min(3,cr0-f.cr),p>=.9,'#d79bff');if(f.cr<=0)freeHy(f,o)};
 // sleepwalkers walk with their arms out. They grab, they never punch
 const stepFoeK=stepFoe;stepFoe=function(f,dt){if(!isHy(f))return f.kind==='gale'?galeTick(f,dt):stepFoeK(f,dt);const o=near1(f);f.flash-=dt;f.cd-=dt;f.slow=(f.slow||0)-dt;if(f.up>0){f.up-=dt;return}if(f.stun>0){f.stun-=dt;return}if(f.fly||f.lie>0||f.get>0)return stepFoeK(f,dt);if(!o)return;const a=Math.atan2(o.y-f.y,o.x-f.x)+Math.sin(time*1.3+f.x*.01)*.35,d=dist(o,f);f.fa=a;f.walk+=dt*5;if(d>f.r+o.r-2){let r=null;const v=f.sp*(f.slow>0?.5:1)*(lvN()?1+lvN()*.08:.85)*dt;if(inCh()&&d>90){f.rt=(f.rt||0)-dt;if(f.rt<0){f.rt=.7;f.pth=route({...f,who:'x'},o.x/T|0,o.y/T|0)}r=f.pth;while(r&&r.length>1&&Math.hypot(r[0][0]*T+24-f.x,r[0][1]*T+24-f.y)<22)r.shift()}const q=r?.[0],b=q?Math.atan2(q[1]*T+24-f.y,q[0]*T+24-f.x):a;move(f,Math.cos(b)*v,Math.sin(b)*v)}
  if(d<f.r+o.r+8&&f.cd<0){f.cd=1.5;ouch(f.dmg||6,o);sfx('zap');ev('spark',{x:o.x,y:o.y,up:1.5})}};
@@ -2378,7 +2378,7 @@ RM('c4t3',{goal:'Hit each statue when it shows your hero’s color. Light them a
 const stCol=(b,i)=>HEROES[(Math.floor((time+i*.7)/1.7)+i)%3];
 function statTick(){for(const[b,i]of chCells('stat')){if(b.on&&time>b.til&&!G.f['s_'+here]){b.on=0;b.n=0;sfx('zap')}if(!b.on){const c=HEROES.indexOf(stCol(b,i))+1;if(b.n!==c)b.n=c}}}
 const hurtE=hurtTile;hurtTile=function(i,j,d,o){const b=map[j]?.[i],t=b?.t;if(t==='pipe'||t==='pelb'){if(!o||o.ctl==='ai'||b.nh>time||G.f['s_'+here])return;b.nh=time+.3;b.n=(b.n+1)%4;b.hit=.2;sfx('swing',1);beep(420+b.n*60,.1,'triangle',.07,700);if(pipeFlow()){sfx('water',3);shake=8;solved()}return}
- if(t==='stat'){if(!o||o.ctl==='ai'||b.on||b.nh>time)return;b.nh=time+.35;if(HEROES.indexOf(o.who)+1===b.n){b.on=1;b.til=time+22;sfx('love');ev('ring',{x:i*T+24,y:j*T+24});const L=chCells('stat'),n=L.filter(q=>!q[0].on).length;if(!n)solved();else say(n+' left!',.9)}else{sfx('zap');say('Wrong color! It needs '+WHO[HEROES[b.n-1]].name,1.1)}return}
+ if(t==='stat'){if(!o||o.ctl==='ai'||b.on||b.nh>time)return;b.nh=time+.35;if(HEROES.indexOf(o.who)+1===b.n){b.on=1;b.til=time+22;sfx('love');ev('ring',{x:i*T+24,y:j*T+24});const L=chCells('stat'),n=L.filter(q=>!q[0].on).length;if(!n)solved();else say(n+' left!',.9)}else if(b.n){sfx('zap');say('Wrong color! It needs '+WHO[HEROES[b.n-1]].name,1.1)}return}
  if(['psrc','psnk','crum','gem'].includes(t))return;hurtE(i,j,d,o)};
 const solidE=solid;solid=(b,e)=>{const t=b?.t;if(t==='gem')return false;if(t==='crum')return!(e&&e.k&&e.ctl!=='ai');return solidE(b,e)};
 const NEWP=['pipe','pelb','stat'],aimE=aim;aim=function(o){const a=aimE(o);if(!inCh()||!room.pz||o.ctl==='ai'||foes.some(f=>!f.dead&&dist(f,o)<130))return a;let b=null,d=92;for(const k of NEWP)for(const[,i,j]of chCells(k)){const x=i*T+24-o.x,y=j*T+24-o.y,e=Math.hypot(x,y);if(e<d&&(angD(Math.atan2(y,x),o.aim)<1.1||e<58)){d=e;b=Math.atan2(y,x)}}return b??a};
@@ -3915,6 +3915,14 @@ function earlyDraw(dt,t){if(!(inCh()&&map&&room.pz&&!RD))return;for(let j=0;j<mh
  else if(k==='stat'){const c=C(ECOL(HEROES[(b.n||1)-1]));v.o.material.color.copy(c);v.h.material.color.copy(c);v.o.scale.setScalar(b.on?1.35:.85+.12*Math.sin(t*6));v.h.material.opacity=b.on?1:.45}}}
 {const dxE=drawExtra;drawExtra=function(dt,t){dxE(dt,t);earlyDraw(dt,t)}}
 
+// get the punch, boom and hero pictures ready while a level fades in, so the first punch and the first switch never stutter
+let warmK='',warmS=0,warmG=null;
+{const dxW=drawExtra;drawExtra=function(dt,t){dxW(dt,t);if(warmS&&--warmS===0){R3.compile(sc,cam3);if(warmG){warmG.traverse(o=>{const m=o.material;if(m)for(const k of['map','emissiveMap','normalMap'])if(m[k])R3.initTexture(m[k])});sc.remove(warmG);warmG=null}}
+ if(!dt||game==='versus'||state==='menu'||!map||!P.length)return;const k=(REAL?1:0)+'|'+(TOONH?1:0)+'|'+(G?roster().slice().sort().join():'');if(k===warmK)return;warmK=k;warmS=2;const x=(cam.x||0)+9000,y=cam.y||0,f={x,y,r:20,kind:'grunt',who:'fire'};
+ for(const w of['fire','water','love','smoke','air','earth','sky','flame'])if(EL[w]){FXQ.push({k:'strike',x,y,a:0,p:2,who:w,n:1},{k:'hit',x,y,z:0,a:0,p:2,who:w,f,big:1},{k:'boom',x,y,who:w,big:1})}
+ for(const n of['ring','thud','slam','spark','blink','puff','rock','bolt'])FXQ.push({k:n,x,y,z:0,a:0,p:1,r:40,up:2,big:1});
+ warmG=new V.Group();warmG.position.x=x/T;const q=npcs;for(const w of G?roster():P.map(p=>p.who))try{warmG.add(makeHero(w).root)}catch{}npcs=q;sc.add(warmG)}}
+
 let menuS=null;
 function menuScene(dt){if(!menuS){const s=menuS=new V.Scene();s.background=C('#ff9d6e');s.fog=new V.Fog(C('#ffb088'),16,75);const l=new V.DirectionalLight(C('#ffe6cc'),1.15);l.position.set(-5,8,7);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-7,right:7,top:7,bottom:-7});l.shadow.normalBias=.02;const b=new V.DirectionalLight(C('#ff7aa8'),.6);b.position.set(6,4,-6);s.add(l,b,new V.HemisphereLight(C('#ffd9e0'),C('#6a5a4a'),.5));
   const sky=new V.Mesh(new V.SphereGeometry(100,24,16),new V.ShaderMaterial({side:V.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=clamp(p.y*2.2,0.,1.);vec3 c=mix(vec3(1.,.72,.45),vec3(.93,.4,.48),smoothstep(0.,.4,h));c=mix(c,vec3(.32,.2,.55),smoothstep(.35,1.,h));float s=distance(p,normalize(vec3(.12,.17,-1.)));c=mix(c,vec3(1.,.95,.75),smoothstep(.13,.115,s));c+=vec3(1.,.6,.25)*.45*smoothstep(.6,0.,s);gl_FragColor=vec4(pow(c,vec3(2.2))*.75,1.);}'}));s.add(sky);
@@ -4212,7 +4220,7 @@ function coRide(dt){const R=RD;P.forEach((o,i)=>{if(!i||o.ctl!=='net')return;con
 const cId=new WeakMap,cAb=new WeakMap;let cIdN=0;const idOf=o=>{let i=cId.get(o);if(!i)cId.set(o,i=++cIdN);return i};
 const cAbs=(o,k,v)=>{let c=cAb.get(o);if(!c)cAb.set(o,c={});if(!(Math.abs((c[k]??1e9)-v)<.07))c[k]=Math.round(v*50)/50;return c[k]};
 const CDN=new Set('up get lie stun daze flash inv slow throwT charge dash dive life pop_ punch kick roar spin trap torn br slam l tir tired rush bm kneel beach down shell zap breath twirl op fuse fl'.split(' ')),NST=new Set('mv sw dv cat fly lift'.split(' ')),
- BLP=new Set('r blocks cd think tcd wcd tri sx sy st combo kt walk cn ct rt np pl pu hold rz0 safe lh jb rv ln bh bt nid out_ zone'.split(' ')),BLF=new Set('sk n st sx sy tx zc chew pay far rt np dz walk nohit hp_ hn T_ x0 y0 dm0 tip hc hits qq n_ met cls zoneT cT'.split(' ')),BLN=new Set('f done s a_ x0 y0 cd'.split(' ')),BL0=new Set(['nid']);
+ BLP=new Set('tb wq gp lp tf_ r blocks cd think tcd wcd tri sx sy st combo kt walk cn ct rt np pl pu hold rz0 safe lh jb rv ln bh bt nid out_ zone'.split(' ')),BLF=new Set('sk n st sx sy tx zc chew pay far rt np dz walk nohit hp_ hn T_ x0 y0 dm0 tip hc hits qq n_ met cls zoneT cT'.split(' ')),BLN=new Set('f done s a_ x0 y0 cd'.split(' ')),BL0=new Set(['nid']);
 function cEn(o,B_,up,big){const r={};for(const k in o){if(B_.has(k))continue;const v=o[k],t=typeof v;if(t==='number'){if(!isFinite(v))continue;if(k==='cd'&&B_===BLF&&o.kind!=='shooter')continue;if(up&&k==='t')r.T_=cAbs(o,k,time-v);else if(CDN.has(k)&&!big){if(v>0)r['+'+k]=cAbs(o,k,time+v)}else if((k==='x'||k==='y'||k==='z0')&&!big)r[k]=Math.round(v);else r[k]=cR(v)}else if(t==='string'||t==='boolean')r[k]=v;else if(v&&NST.has(k)){const c=cEn(v,k==='sw'||k==='dv'?BL0:BLN,1,k==='fly');r[k]=c}}return r}
 const cList=(L,B_,up,fix)=>{const r={};if(L)for(const o of L){const e=cEn(o,B_,up);fix?.(e,o);r[idOf(o)]=e}return r};
 const cTile=b=>{const L=b.on||b.lit>0?1:0;return b.t+'|'+(b.b||'')+'|'+L+'|'+(b.open?1:0)+'|'+(b.item||'')+'|'+(b.id||'')+'|'+(b.npc||'')+'|'+(b.shop?1:0)+'|'+(b.n||0)+'|'+(b.gold||0)+'|'+(b.mg||0)+'|'+(b.at?cR(b.at):0)+'|'+(b.cool>time?cR(b.cool):0)+'|'+(b.til<1e8?cR(b.til):0)};
@@ -4285,6 +4293,31 @@ const coName=o=>{const i=isG()?CO.pl.indexOf(o):P.indexOf(o);return CO.M.s[i]?.[
 const overlayZ=overlay;overlay=function(dt){if(!CO)return overlayZ(dt);CO.dr=1;try{overlayZ(dt)}finally{CO.dr=0}const T_=(t,x,y,s_,c)=>{g.font=`400 ${s_}px "Lilita One",Impact,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=s_*.24;g.strokeStyle='#160a20';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};if(isG()&&(state==='wait'||!CO.buf.length||nNow()-CO.lastAt>2.5))T_(CO.buf.length&&state!=='wait'?'Waiting for '+N.hn:'Joining in...',w/2,h*.42,Math.min(40,w/14),'#ffd23f');if(cineOn()||state==='wmap'||state==='cut'||state==='wait')return;for(const o of P.slice(1)){const n=coName(o);if(!n||o.down)continue;const[x,y]=G3.at(o.x,o.y,RD?2.9:2.35);T_(n,x,y,17,o.k.hi)}};
 const teamBarZ=teamBar;teamBar=function(){teamBarZ();if(CO&&P.length>2&&tbK)for(const b of $('team').children)if(P.slice(1).some(p=>p.who===b.dataset.h))b.className='pal'};
 const survC=survival;survival=function(...a){const r=survC(...a);if(isH())coTeam();return r};
+
+// ==== Buttons that always count: a tap is remembered for a moment, so a punch or a switch is never lost ====
+const TAPK=.34,foeClose=o=>foes.some(f=>!f.dead&&dist(f,o)<112+f.r);
+const noteTap=o=>{if(o&&state==='play'&&!RD&&!MG&&game!=='versus'&&!isG()&&!o.lift)o.tb=TAPK};
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||state!=='play'||!key[e.code])return;if(e.code==='Space'||e.code==='Enter')noteTap(P[0]);else if(e.code==='KeyF')noteTap(two?P[1]:P[0])});
+$('tp').addEventListener('pointerdown',()=>{if(key.tp)noteTap(P[0])});cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&key.tp)noteTap(P[0])});
+// did this punch really start?
+const didPunch=o=>{const m=o.mv,c=o.cd||0,q=o.punch||0,F=FIN;punch(o);return FIN!==F||o.mv&&o.mv!==m||(o.cd||0)>c+.01||(o.punch||0)>q+.01};
+const handI=hand;hand=function(o,dt){
+ if(o.wq){o.wq.t-=dt;if(o.wq.t<=0||o.down)o.wq=null;else if(canSwap(o)){const k=o.wq.k;o.wq=null;k?pickHero(o,k):swapHero(o)}}
+ if(o.tb>0&&o.ctl!=='ai'){if(o.hold||o.down)o.tb=0;else{o.tb-=dt;if(!(o.cd>0)&&!o.mv&&!o.sw&&!o.dv&&didPunch(o))o.tb=0}}
+ if(o.ctl==='net'){const q=CO?.inp[P.indexOf(o)],a=q?.w?.[0]!==q?.n?.[0],lp=o.lp;handI(o,dt);if(q){if(o.lp!==lp)q.ap=0;else if(a&&q.ap>0)q.ap=TAPK}return}
+ return handI(o,dt)};
+// a switch asked for in the middle of a throw or a boss scene happens as soon as it can
+const waitSw=(o,k)=>{if(!o||o.ctl==='ai'||isG()||game!=='story'||state!=='play'||MG||RD||o.down)return false;if(swH>0||FIN||intro||kill||o.sw){o.wq={k,t:1.4};return true}return false};
+const pickI=pickHero;pickHero=function(o,k){if(o&&o.who===k)return;if(waitSw(o,k))return;const w=o?.who;pickI(o,k);if(o&&o.who!==w)readyHero(o)};
+const swapI=swapHero;swapHero=function(o){if(waitSw(o,null))return;const w=o?.who;swapI(o);if(o&&o.who!==w)readyHero(o)};
+// the new hero is ready to fight right away
+const readyHero=o=>{o.cd=0;o.punch=0;o.kick=0;o.spin=0;o.gcd=0;o.cn=-1;o.ct=-9;swH=Math.min(swH,.16)};
+// in a fight the punch button punches. Talking and chests wait until nobody is next to you
+const thingI=thing;thing=function(o){const e=thingI(o);return e&&o&&o.ctl!=='ai'&&game==='story'&&!MG&&!TUT&&e.t?.t!=='cage'&&foeClose(o)?null:e};
+const enterI=enter;enter=function(...a){for(const o of P)o.tb=0,o.wq=null;return enterI(...a)};
+// close-ups, zooms and slow hits belong to boss fights only. Ordinary baddies just get knocked out
+const bossUp=()=>!!(FIN||kill||intro||MBF||duel||foes.some(f=>f.boss&&!f.dead));
+const stepI=step;step=function(dt){if(game!=='versus'&&!bossUp()){hs=Math.min(hs,.012);kc.p=0;slo=0;shake=Math.min(shake,5)}stepI(dt);if(game!=='versus'&&!bossUp()){kc.p=0;hs=Math.min(hs,.012);shake=Math.min(shake,5)}};
 
 // ==== Grandpa Oak's Build World: a whole block world you can dig up and build on ====
 const BW=(()=>{'use strict';
