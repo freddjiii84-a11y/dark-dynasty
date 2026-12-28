@@ -1880,7 +1880,7 @@ Object.assign(CHR,{
   'T...R........R...T','..................','..................','....#........#....','..................','........C.........','..................','....#........#....','..................','..................','T...R........R...T']},
  c6e:{ch:6,name:'Hall of the Broken Crown',b:'mirt',x:{w:'c6b',n:['c6g','gate']},foes:['shooter','grunt'],song:'24132',goal:'Hot rocks, a song and strength',m:[
   't................t','..................','....#........#....','..1...2....3...4..','..................','..................','..................','....#........#....','.B..............P.','..................','t................t']},
- c6g:{ch:6,name:'The Way Home',b:'mirt',x:{s:'c6e',w:['c6d','boss']},trap:[['grunt','grunt'],['mguard']],loot:{C:'heart'},goal:'Beat the Stone Guard',hello:[['The Stone Guard','NOBODY LEAVES KRAD’S WORLD.'],['Dad Fisto','He’s made of rock? Good. So are we now.']],m:[
+ c6g:{ch:6,name:'The Way Home',b:'mirt',x:{s:'c6e',w:['c6d','boss']},trap:[['grunt','grunt'],['mguard']],loot:{C:'heart'},goal:'Beat the Stone Guard',hello:[['The Stone Guard','NOBODY LEAVES KRAD’S WORLD.'],['Dad Fisto','He’s made of rock? Good. Water beats rock.']],m:[
   '##..............##','..................','..................','..................','..................','........C.........','..................','..................','..................','..................','##..............##']},
  c6f:{ch:6,name:'Krad’s Throne Room',b:'ktower',sick:1,x:{s:'c6d',n:['c6boss','cure']},trap:[['hyp8','hyp9','runner'],['hyp7','hyp5','brute','shooter']],loot:{C:'heart'},goal:'Wake everybody up!',m:[
   '#................#','..................','...#..........#...','..................','..................','........C.........','..................','..................','...#..........#...','..................','#................#']},
@@ -1896,19 +1896,21 @@ document.body.insertAdjacentHTML('beforeend','<div id="mirL" hidden>Opening the 
 function justThree(){G.f.tri=1;for(const p of P)if(!HEROES.includes(p.who)){p.who=HEROES.find(k=>!P.some(q=>q.who===k));p.k=WHO[p.who];p.mv=null;p.cat=null}[A,B]=[P[0].who,P[1].who];G.bench=(G.bench||[]).filter(k=>HEROES.includes(k));roster();teamBar()}
 const chStartM=chStart;chStart=function(n){if(G){if(n===6){delete G.f.mgone;justThree()}else delete G.f.tri}return chStartM(n)};
 const lkdM=lkd;lkd=e=>e.k==='oak'?(G.f.oak6?0:'gate'):lkdM(e);
-// crossing over makes the family realistic. When they win the match in that level, they go back to their regular look
-const mirWon=id=>!!G&&/^c6[abeg]$/.test(id)&&!!(G.f['mb_'+id]||id==='c6g'&&G.clear.c6g);let mirW=0;
-const enterM=enter;enter=function(id,...a){KMASK=0;TOONH=id==='c6boss'||id==='c6crown'||mirWon(id)?1:0;const r=enterM(id,...a);if(inCh()&&(room.ch===6||here==='c5boss'))mirLoad();if(inCh()&&id==='c6d')INF=infT=.9;if(id==='c6d'&&!G.f.h6&&state==='play'){G.f.h6=1;fade=1;sfx('rise',2);talk([['Dark Dynasty','We’re back! And we look like US again. My fire’s back too!'],['Dad Fisto','And my water. I kind of miss the rocks, though.'],['Lady Love','That was Krad’s home. Now he wants ours. Let’s go stop him.']])}return r};
+// crossing over makes the family realistic for ONE match. Once they win it they are back to normal for good. The Mirrorverse itself stays realistic
+const mirWon=id=>!!G&&/^c6[abeg]$/.test(id)&&(id!=='c6a'||!!G.f.mb_c6a);let mirW=0;
+const enterM=enter;enter=function(id,...a){KMASK=0;TOONH=id==='c6boss'||id==='c6crown'||mirWon(id)?1:0;const r=enterM(id,...a);if(inCh()&&(room.ch===6||here==='c5boss'))mirLoad();if(inCh()&&id==='c6d')INF=infT=.9;if(id==='c6d'&&!G.f.h6&&state==='play'){G.f.h6=1;fade=1;sfx('rise',2);talk([['Dark Dynasty','We’re back! We made it home!'],['Dad Fisto','Home sweet home. I kind of miss the rocks, though.'],['Lady Love','That was Krad’s home. Now he wants ours. Let’s go stop him.']])}return r};
 // ---- the last fight: Krad pulls you back and forth ----
 let KMASK=0,TOONH=0;const ringUp=(o,n,R)=>{if(o&&game==='story'&&inMirW()&&!TOONH)for(let i=0;i<n;i++){const a=i/n*TAU;gey.push({o,show:2,x:o.x+Math.cos(a)*R,y:o.y+Math.sin(a)*R,t:.02+i%3*.04,l:.7,big:.8})}};{const w6=whip;whip=function(o){const c=o?.wcd||0;w6(o);if(o&&(o.wcd||0)>c)ringUp(o,8,84)};const m6=mega;mega=function(o){const w=o?.pw||0;m6(o);if(o&&o.pw<w&&o.who!=='water')ringUp(o,12,120)}}const inMirW=()=>bio.startsWith('mir');{const s6=sfx;sfx=function(n,p,...a){if(n==='water'&&!a.length&&game==='story'&&inMirW()&&!TOONH)n='slam',p=Math.min(p||0,2);return s6(n,p,...a)}}
 {const t6=trident;trident=function(o){const w=o?.tcd||0;t6(o);if(o&&o.tcd>w&&o.ctl!=='ai'&&inMirW()&&!TOONH)say('Power of the EARTH!',.9)}}
 BUP.kradx={hp:1.35,weak:['fire','water','love'],tip:'Bounce his shots back, and watch out when he opens the mirror!'};NAMES.kradx=['Krad: Enough. Come to MY world!',''];LSK.kradx='bolt';
 const inMir=()=>bio.startsWith('mir'),remake=f=>{const v=G3?.views?.get(f);if(v){v.root.parent?.remove(v.root);G3.views.delete(f)}};
-function flipW(on,txt){if(inMir()===!!on)return;HZ=HZ.filter(z=>z.who);bad=[];KBM=[];RFL=[];SAFE=null;bio=on?'mirt':'ktower';map=[...map];fade=1;hs=.1;shake=16;sfx('rise',.5);sfx('zap');sfx('boom');G3?.cutTo?.();for(const p of P)p.inv=Math.max(p.inv,1.3);if(txt)say(txt,1.7)}
+// the last match (Dad's plan, Dec 28): 1 cartoon in his tower. 2 he pulls them in, they turn realistic and fight with rocks, and they are normal when they get out. 3 he tries again and it doesn't work
+const rk6=f=>f?.kind==='kradx'&&here==='c6boss'&&inMir()&&!TOONH;
+function flipW(on,txt){if(here==='c6boss')TOONH=on&&!KMASK?0:1;if(inMir()===!!on)return;HZ=HZ.filter(z=>z.who);bad=[];KBM=[];RFL=[];SAFE=null;bio=on?'mirt':'ktower';map=[...map];fade=1;hs=.1;shake=16;sfx('rise',.5);sfx('zap');sfx('boom');G3?.cutTo?.();for(const p of P)p.inv=Math.max(p.inv,1.3);if(txt)say(txt,1.7)}
 BIGS.kradx=[[f=>{say('Purple rain! Keep moving!',1.4);rainAt(f,8,.34,50,'bolt',14)},f=>{say('Fist beams! Slide to the side!',1.4);for(let i=0;i<4;i++)after(f,i*.85,()=>{beam(f,-21,17,.72,.3,14);beam(f,21,17,.72,.3,14)})}],
  [f=>{say('Ground crack! Stand between the lines!',1.5);const r=rnd(0,1);spokes(f,6,r,'bolt',14);spokes(f,6,r+TAU/12,'bolt',14,1.25)},f=>safeSpots(f,0,'The mirror is breaking! Get in the light!'),f=>{say('Fist beams! Slide to the side!',1.4);for(let i=0;i<5;i++)after(f,i*.75,()=>{beam(f,-21,17,.68,.3,14);beam(f,21,17,.68,.3,14)})}],
  [f=>{say('Fire rings! Find the gap!',1.4);for(let i=0;i<5;i++)ringB(f,18,185,i*.62)},f=>{say('He knows your moves! Fire sweep!',1.4);sweepB(f,'burn',15,0,1);sweepB(f,'burn',15,1.5,-1)},f=>safeSpots(f,0,'MIRROR BREAK! Get in the light!')]];
-function lastTick(f,dt){if(f.stg===2){if(!KMASK){KMASK=1;remake(f)}if(!inMir())flipW(1)}else if(f.stg===1){f.fl=(f.fl??15)-dt;if(f.fl<0&&!(f.bm>0)&&!f.bigT&&!f.qq?.length&&!SAFE){f.fl=inMir()?12:15;flipW(!inMir(),inMir()?'Back home!':'He pulled you into the Mirrorverse!')}}
+function lastTick(f,dt){if(f.stg===1&&inMir()&&!f.rs6&&(f.rt6=(f.rt6||0)+dt)>2.4){f.rs6=1;say('No fire! No water! Throw ROCKS!',2.4)}if(f.stg===2&&KMASK&&!f.nw6&&(f.nt6=(f.nt6||0)+dt)>1.6){f.nw6=1;shake=20;sfx('zap');sfx('boom');for(const p of P){ev('bolt',{x:p.x,y:p.y,r:46});ev('ring',{x:p.x,y:p.y});ev('spark',{x:p.x,y:p.y,up:4})}say('Krad tried to change them again... and it DIDN’T WORK!',2.8)}if(f.stg===2){if(!KMASK){KMASK=1;remake(f)}if(!inMir())flipW(1)}else if(f.stg===1){f.fl=(f.fl??15)-dt;if(f.fl<0&&!(f.bm>0)&&!f.bigT&&!f.qq?.length&&!SAFE){f.fl=inMir()?12:15;flipW(!inMir(),inMir()?'You got out! Fire and water are back!':'Krad changed you again! Throw rocks!')}}
  if(f.stg===2&&!(f.bm>0)&&!(f.throwT>0)&&!(f.stun>0)&&!(f.tir>0)&&!(f.daze>0)){f.ds=(f.ds??3.5)-dt;if(f.ds<0){f.ds=4.6*LV_().slow;const o=near1(f);if(o){ev('blink',{x:f.x,y:f.y});const a=o.aim+Math.PI,x=o.x+Math.cos(a)*78,y=o.y+Math.sin(a)*78;if(!hitTile(x,y,f.r,f)){f.x=x;f.y=y}ev('blink',{x:f.x,y:f.y});sfx('zap');f.throwT=.6;HZ.push({x:f.x,y:f.y,r:100,t:.8*LV_().warn,m:.8*LV_().warn,dmg:15,k:'burn'});return}}}
  kradTick(f,dt)}
 BUP.mguard={hp:1.3,weak:['water','fire','love'],tip:'He’s slow! Hit him and get away before the ground cracks.'};NAMES.mguard=['The Stone Guard is cracking!','The Stone Guard is MAD!'];LSK.mguard='rock';BIGS.mguard=BIGS.golem;
@@ -1938,7 +1940,7 @@ function reveal(f){const x=f.x/T,y=f.y/T;KMASK=0;flipW(0);const fin=()=>{KMASK=1
  say2(3.8,['Lady Love','Oh, baby. You were all by yourself?'],[X-2.9,1.5,Y+7.4,X-3.5,1.7,Y+4,36],[X-3.1,1.6,Y+6.8,X-3.5,1.8,Y+4,30],c=>{for(const k of'fwl')c.A[k].vis=1}),
  say2(4,['Mirror Dark Dynasty','I had the CROWN! I don’t need ANYBODY!'],[X-.8,1.3,Y+3.8,X,2.6,Y,44],[X-.4,1.5,Y+3,X,2.8,Y,38],c=>{for(const k of'fwl')c.A[k].vis=0;act(c,'d',{roar:1});sfx('growl');sfx('fire',3);shake=20;ev('bolt',{x:X*T,y:Y*T,r:80})}),
  say2(4,['Dark Dynasty','That’s the difference. I’ve got THEM.'],[X-.6,1.5,Y+7.3,X-.6,1.75,Y+4,56],[X-.6,1.6,Y+6.9,X-.6,1.85,Y+4,52],c=>{three(c,X-.6,Y+4);for(const k of'fwl')c.A[k].pw=100;sfx('fire',2);sfx('water',2);sfx('love')})],fin,{hide:true})}
-function finalEnd(done){const x=10,y=5.2,fin=()=>{tune();G.f.done6=1;delete G.f.tri;KMASK=0;INF=infT=0;moodT=0;save();pop('Chapter 6 complete!','All five crown pieces are together, and the Shadow Crown is gone for good. But Mirror Dark Dynasty is still out there somewhere... +100 coins and one more heart.','Chapter 7',()=>{state='play';S.coins+=100;S.max+=20;for(const o of P)o.hp=S.max;show();chStart(7)})};if(!G3?.ready||lost3)return fin();flipW(1);let gone=0;
+function finalEnd(done){const x=10,y=5.2,fin=()=>{tune();G.f.done6=1;delete G.f.tri;KMASK=0;INF=infT=0;moodT=0;save();pop('Chapter 6 complete!','All five crown pieces are together, and the Shadow Crown is gone for good. But Mirror Dark Dynasty is still out there somewhere... +100 coins and one more heart.','Chapter 7',()=>{state='play';S.coins+=100;S.max+=20;for(const o of P)o.hp=S.max;show();chStart(7)})};if(!G3?.ready||lost3)return fin();flipW(1);TOONH=1;let gone=0;
  scene([say2(4,['Mirror Dark Dynasty','You could have left me here. Why didn’t you?'],[x+1.4,1.2,y+4,x,2.1,y,42],[x+.9,1.3,y+3.2,x,2.2,y,36],c=>{moodT=0;act(c,'d',{kind:'kdark',x,y,aim:HF});three(c,x-.6,y+4,-HF);for(const k of'fwl')c.A[k].vis=0;act(c,'m',{who:'smoke',x:x-4,y:y+2.4,aim:0});act(c,'n',{kind:'son',x:x+4,y:y+2.4,aim:Math.PI})}),
  say2(4.2,['Dark Dynasty','You’re me. And I’d want somebody to come get me.'],[x-.6,1.5,y+7.3,x-.6,1.75,y+4,56],[x-.6,1.6,y+6.9,x-.6,1.85,y+4,52],c=>{three(c,x-.6,y+4)}),
  say2(4.6,['Dad Fisto','Son. You don’t have to be alone. You could come home with us.'],[x+.5,1.5,y+7.4,x+1.1,1.9,y+4,36],[x+.7,1.6,y+6.8,x+1.1,2,y+4,30]),
@@ -2260,7 +2262,7 @@ const hurtUp0=()=>Math.pow(clamp(S.max/LVL[lvN()].hearts,1,4),.8);
 // things that happen a moment later, even if somebody pauses
 let SOON=[];const soon=(t,fn)=>SOON.push({t,fn,h:here});
 const chTickM5=chTick;chTick=function(dt){chTickM5(dt);
- if(inCh()&&!TOONH&&!isG()&&mirWon(here)&&state==='play'&&!kill&&!FIN&&!foes.some(f=>f.boss)){if((mirW+=dt)>.35){mirW=0;TOONH=1;fade=1;sfx('rise',2);sfx('love');for(const p of P){ev('ring',{x:p.x,y:p.y});ev('spark',{x:p.x,y:p.y,up:4})}}}else mirW=0;if(!inCh()||RD)return;
+ if(inCh()&&!TOONH&&!isG()&&mirWon(here)&&state==='play'&&!kill&&!FIN&&!foes.some(f=>f.boss)){if((mirW+=dt)>.35){mirW=0;TOONH=1;fade=1;sfx('rise',2);sfx('love');say('Dark Dynasty: “We look like US again! My fire’s back too!”',3);for(const p of P){ev('ring',{x:p.x,y:p.y});ev('spark',{x:p.x,y:p.y,up:4})}}}else mirW=0;if(!inCh()||RD)return;
  if(SOON.length&&state==='play'&&!intro&&!FIN&&!kill&&!isG()){const q=SOON[0];if(q.h!==here)SOON.shift();else if((q.t-=dt)<=0){SOON.shift();q.fn()}if(state!=='play')return}
  if(MBF&&(!foes.includes(MBF)||MBF.dead)&&!kill&&!FIN)mbWon(MBF);
  if(state!=='play')return;if(mbNeed()&&!MBF&&!trapOn&&!KG&&!KV&&!kill&&!FIN&&!intro&&!(here==='c5t1'&&!G.f.btr)&&!foes.some(f=>!f.dead)&&P.some(p=>p.ctl!=='ai'&&!p.down)){if((mbT+=dt)>1)mbStart()}else if(!MBF)mbT=0;
@@ -2315,7 +2317,7 @@ const harmC6=harm;harm=function(f,d,o,big,im){
 {const s0=mbStart;mbStart=function(){s0();const f=MBF;if(f?.kind!=='mb_c6crown')return;f.x=CX();f.y=2.1*T;f.jz=1.5;const n=Math.min(3,G.f.cwP||0);if(n){f.ph=n;f.hp=f.max*(1-n/4);dropFloor(n-1,1)}}}
 // ---- movies ----
 const allFam=(c,x,y)=>{three(c,x,y,-HF)};
-function crownWake(done){const go=()=>{INF=infT=0;moodT=0;G.f.cwP=0;enter('c6crown');fade=1;save()};if(!G3?.ready||lost3)return go();mirLoad(()=>{flipW(1);const x=10,y=5.2;KMASK=1;let z=0;scene([
+function crownWake(done){const go=()=>{INF=infT=0;moodT=0;G.f.cwP=0;enter('c6crown');fade=1;save()};if(!G3?.ready||lost3)return go();mirLoad(()=>{KMASK=1;flipW(1);TOONH=1;const x=10,y=5.2;let z=0;scene([
  say2(4,[MDD,'How? I know EVERY move you make!'],[x+1.4,1.2,y+4,x,2.1,y,42],[x+.9,1.3,y+3.2,x,2.2,y,36],c=>{moodT=.4;act(c,'d',{kind:'kdark',x,y,aim:HF});three(c,x-.6,y+4,-HF);for(const k of'fwl')c.A[k].vis=0}),
  say2(4.2,[DD,'You know MY moves. You don’t know OURS.'],[x-.6,1.5,y+7.3,x-.6,1.75,y+4,56],[x-.6,1.6,y+6.9,x-.6,1.85,y+4,52],c=>{three(c,x-.6,y+4)}),
  say2(4,[MDD,'Fine. You win. I just want to take this thing off and...'],[x-.6,1.8,y+3,x,2.6,y,34],[x-.3,2,y+2.2,x,2.75,y,26],c=>{for(const k of'fwl')c.A[k].vis=0;moodT=.2}),
@@ -5394,6 +5396,27 @@ function mirDraw(dt,t){if(!mir9||!isV8t()||state==='wmap')return;const{m,h,Y,g}=
  if(thr9){thr9.visible=thr9.h_.visible=mrT>.01&&Y&&!!CUT;const y=7.5-mrT*6.15;thr9.position.set(9.62+Math.sin(t*1.4)*.04,7.5,5.75);thr9.scale.y=Math.max(.01,7.5-y);thr9.h_.position.set(9.62+Math.sin(t*1.4)*.04,y,5.75)}}
 {const dxY=drawExtra;drawExtra=function(dt,t){dxY(dt,t);mirDraw(dt,t);if(thr9&&here!=='c8y')thr9.visible=thr9.h_.visible=false}}
 
+// ==== 3rd person in the Mirrorverse chapter: walls step out of the way, and there is a world on every side of you ====
+const is6=()=>typeof v3ch==='function'&&inCh()&&room?.ch===6&&!RD&&!!map&&state!=='wmap';let far6=null;
+// three cuts: right behind your hero, and one for any wall the camera is standing outside of
+const cX6=new V.Plane(new V.Vector3(1,0,0),1e6),cZ6=new V.Plane(new V.Vector3(0,0,1),1e6),CP6=[cut9,cX6,cZ6],cM6=new Map();
+const clip6=g=>g.traverse(o=>{const a=o.material;if(!o.isMesh||o.userData.own||o.isSkinnedMesh||!a||a.isShaderMaterial||Array.isArray(a)||a.c6)return;if(!o.isInstancedMesh&&o.geometry.type==='PlaneGeometry')return;
+ if(a.isMeshStandardMaterial){a.clippingPlanes=CP6;a.c6=1;a.needsUpdate=true;return}
+ let m=cM6.get(a);if(!m){m=a.clone();if(a.onBeforeCompile)m.onBeforeCompile=a.onBeforeCompile;m.customProgramCacheKey=a.customProgramCacheKey;m.clippingPlanes=CP6;m.c6=1;cM6.set(a,m)}if(o.userData.m===a)o.userData.m=m;o.material=m});
+{const br6=buildRoom;buildRoom=function(){br6();far6=null;if(!is6())return;const p=PL[bio],it=[],P_=(k,x,z,s=1,r=0,y=0)=>it.push({k,x,z,y,s,r});let sd=61;const R_=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ far6=new V.Group();roomG.add(far6);
+ // the side the high camera sits on is built low, so 3rd person gets the full wall there
+ if(p.edge&&PROP[p.edge])for(let i=0;i<mw;i++)if(map[mh-1][i]?.t==='edge'){const tree=p.edge==='mdead';P_(p.edge,i+.5,mh-.5,tree?.95+R_()*.35:1,tree?R_()*6:0)}
+ const D=p.deco?.length?p.deco.filter(k=>PROP[k]):[];
+ if(D.length)for(let i=0;i<64;i++){const a=i/64*TAU+R_()*.08,q=1+(i%3)*.32+R_()*.2;P_(D[i%D.length],mw/2+Math.cos(a)*(mw/2+2.6)*q,mh/2+Math.sin(a)*(mh/2+3)*q,1+R_()*1.1,R_()*6)}
+ plant(far6,it);if(REAL)RV.realize(far6);clip6(roomG);far6.visible=false}}
+{const bt6=buildTiles;buildTiles=function(){bt6();if(is6())clip6(tileG)}}
+const LOW6=/^(plate|pad|glass|gls|switch|spike|ice|water|trap|floor|lava|song|note|seal|tile)/;
+{const dx6v=drawExtra;drawExtra=function(dt,t){dx6v(dt,t);if(!is6()){return}if(bio==='mirx')skyU.m.value=1;const on=v3on()&&!cineK;if(far6)far6.visible=on;
+ if(on&&P[0]){const p=P[0],hx=p.x/T,hz=p.y/T,x=hx-cam3.position.x,z=hz-cam3.position.z,l=Math.hypot(x,z)||1,nx=x/l,nz=z/l;cut9.normal.set(nx,0,nz);cut9.constant=-(nx*(hx-nx*.5)+nz*(hz-nz*.5));const cx=cam3.position.x,cz=cam3.position.z;if(cx>mw-1.2){cX6.normal.x=-1;cX6.constant=mw-1.02}else if(cx<1.2){cX6.normal.x=1;cX6.constant=-1.02}else cX6.constant=1e6;if(cz>mh-1.2){cZ6.normal.z=-1;cZ6.constant=mh-1.02}else if(cz<1.2){cZ6.normal.z=1;cZ6.constant=-1.02}else cZ6.constant=1e6;
+  for(let j=0;j<mh;j++)for(let i=0;i<mw;i++){const b=map[j][i];if(!b||b.t==='edge'||LOW6.test(b.t))continue;const v=views.get(b);if(!v)continue;const u=(i+.5-hx)*nx+(j+.5-hz)*nz,w_=Math.abs((i+.5-hx)*nz-(j+.5-hz)*nx);const hd=u<-.5&&w_<1.1;if(hd){v.root.visible=false;b.h6v=1}else if(b.h6v){v.root.visible=true;b.h6v=0}}}
+ else{cut9.normal.set(0,1,0);cut9.constant=cX6.constant=cZ6.constant=1e6}}}
+
 let menuS=null;
 function menuScene(dt){if(!menuS){const s=menuS=new V.Scene();s.background=C('#ff9d6e');s.fog=new V.Fog(C('#ffb088'),16,75);const l=new V.DirectionalLight(C('#ffe6cc'),1.15);l.position.set(-5,8,7);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-7,right:7,top:7,bottom:-7});l.shadow.normalBias=.02;const b=new V.DirectionalLight(C('#ff7aa8'),.6);b.position.set(6,4,-6);s.add(l,b,new V.HemisphereLight(C('#ffd9e0'),C('#6a5a4a'),.5));
   const sky=new V.Mesh(new V.SphereGeometry(100,24,16),new V.ShaderMaterial({side:V.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=clamp(p.y*2.2,0.,1.);vec3 c=mix(vec3(1.,.72,.45),vec3(.93,.4,.48),smoothstep(0.,.4,h));c=mix(c,vec3(.32,.2,.55),smoothstep(.35,1.,h));float s=distance(p,normalize(vec3(.12,.17,-1.)));c=mix(c,vec3(1.,.95,.75),smoothstep(.13,.115,s));c+=vec3(1.,.6,.25)*.45*smoothstep(.6,0.,s);gl_FragColor=vec4(pow(c,vec3(2.2))*.75,1.);}'}));s.add(sky);
@@ -5761,7 +5784,8 @@ if(G3?.render){const r_=G3.render;G3.render=function(dt){if(isG())coTick(dt);if(
 // ---- names over heads, the third player's hearts ----
 $('b1').insertAdjacentHTML('afterend','<div id="b2" hidden><span></span><div class="hp"></div><div class="pw"><i></i></div></div>');
 const hudZ=hud;hud=function(){{const q=(game==='story'||game==='survival')&&P.length>2;$('b2').hidden=!q;document.body.classList.toggle('p3',q&&state!=='menu')}if(CO)CO.dr=1;try{hudZ()}finally{if(CO)CO.dr=0}if(!CO||!P.length)return;if(isG()){const s=CO.buf[CO.buf.length-1]?.s;if(s)put('goal',s.g.gl||'')}};
-const coName=o=>{const i=isG()?CO.pl.indexOf(o):P.indexOf(o);return CO.M.s[i]?.[1]};
+// the tag over a head is the hero, never the name of the person playing (Dad, Dec 28)
+const coName=o=>WHO[o.who]?.name;
 const overlayZ=overlay;overlay=function(dt){if(!CO)return overlayZ(dt);CO.dr=1;try{overlayZ(dt)}finally{CO.dr=0}const T_=(t,x,y,s_,c)=>{g.font=`400 ${s_}px "Lilita One",Impact,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=s_*.24;g.strokeStyle='#160a20';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};if(isG()&&(state==='wait'||!CO.buf.length||nNow()-CO.lastAt>2.5))T_(CO.buf.length&&state!=='wait'?'Waiting for '+N.hn:'Joining in...',w/2,h*.42,Math.min(40,w/14),'#ffd23f');if(cineOn()||state==='wmap'||state==='cut'||state==='wait')return;for(const o of P.slice(1)){const n=coName(o);if(!n||o.down)continue;const[x,y]=G3.at(o.x,o.y,RD?2.9:2.35);T_(n,x,y,17,o.k.hi)}};
 const teamBarZ=teamBar;teamBar=function(){teamBarZ();if(CO&&P.length>2&&tbK)for(const b of $('team').children)if(P.slice(1).some(p=>p.who===b.dataset.h))b.className='pal'};
 const survC=survival;survival=function(...a){const r=survC(...a);if(isH())coTeam();return r};
@@ -5836,7 +5860,7 @@ const regV=regionTick;regionTick=function(dt){if(MBF)visit[here]=time;return reg
 const backH=backTick;backTick=function(dt){for(const f of foes)if(f.hlp)f.met=1;return backH(dt)};
 // ==== Boss fights are closed off, and you have to get in close ====
 // standing far away and throwing punches hardly scratches a boss
-const harmF=harm;harm=function(f,d,o,big,im){if(f.boss&&o&&o.ctl!=='ai'&&game==='story'&&!TUT&&!['serp','dragon'].includes(f.kind)&&im?.p!==1.8&&!im?.help&&!im?.fin&&!(f.daze>0)&&dist(f,o)>150+f.r){f.flash=.04;ev('spark',{x:f.x,y:f.y,up:2});sfx('hit',0);if(msgT<=0)say('Too far! Get in close!',1.1);if(!(d>0)||f.mb&&!(f.op>0))return;return harmF(f,d*.12,o,0,im)}return harmF(f,d,o,big,im)};
+const harmF=harm;harm=function(f,d,o,big,im){if(f.boss&&o&&o.ctl!=='ai'&&game==='story'&&!TUT&&!['serp','dragon'].includes(f.kind)&&im?.p!==1.8&&!im?.help&&!im?.fin&&!(f.daze>0)&&dist(f,o)>150+f.r){if(rk6(f))return harmF(f,d,o,big,im);f.flash=.04;ev('spark',{x:f.x,y:f.y,up:2});sfx('hit',0);if(msgT<=0)say('Too far! Get in close!',1.1);if(!(d>0)||f.mb&&!(f.op>0))return;return harmF(f,d*.12,o,0,im)}return harmF(f,d,o,big,im)};
 // a ring closes around the fight. Nobody walks out of it until it is over
 const RINGR=300,inRingF=()=>game==='story'&&REG&&!TUT&&(duel||MBF);let ringOn=0;
 const stepG=step;step=function(dt){stepG(dt);if(state!=='play')return;if(inRingF()){if(!ringOn){ringOn=1;zone=Math.max(RINGR,...P.filter(p=>!p.down).map(p=>Math.hypot(p.x-zx(),p.y-zy())+30));zone=Math.min(zone,640)}zoneTo=RINGR;zone=Math.max(RINGR,zone-90*dt);for(const o of[...P,...foes])if(!o.down&&!o.dead){const x=o.x-zx(),y=o.y-zy(),D=Math.hypot(x,y),M=zone-16-(o.r||15)*.5;if(D>M){if(D>M+260){o.x=zx();o.y=zy()+60}else{o.x=zx()+x/D*M;o.y=zy()+y/D*M}}o.out=0}}else if(ringOn){ringOn=0;if(REG||!duel)zone=trapOn&&room?.zone?zone:0}};
@@ -5845,8 +5869,11 @@ const stepN=step;step=function(dt){const f=game==='story'&&foes.find(e=>e.kind==
 const harmN=harm;harm=function(f,d,o,big,im){if(f.kind!=='rival'||!o||game!=='story'||TUT||im?.help)return harmN(f,d,o,big,im);if(f.wnd>time){const h=f.hp,R=harmN(f,d*2.4,o,big,im);f.wd=(f.wd||0)+h-f.hp;if(f.wd>=f.max*[.3,.17,.15,.13][lvN()])f.wnd=time;return R}const r=harmN(f,d*[.45,0,0,0][lvN()],o,0,{...im,p:Math.min(im?.p??.4,.6)});f.stun=0;f.fly=null;if(o.ctl!=='ai'){if(time-(f.mw||-9)>2)f.mn=0;f.mw=time;if((f.mn=(f.mn||0)+1)>=[6,4,3,3][lvN()]){f.mn=0;haz(f.x,f.y,f.r+92,.6,14,'bolt');sfx('rise',.6);if(msgT<=0)say('He’s ready for that! Dodge his dash!',1.3)}}return r};
 
 // ==== Lady Love's World, behind your hero: the camera sits at your back, and "up" means the way you are looking ====
-const VW8={on:load('dd-v3')??1,yaw:-HF,man:0,k:1,D:5,H:3,drag:null};
-const v3on=()=>!!VW8.on&&!!G&&game==='story'&&inCh()&&room.ch===8&&!two&&!RD&&!CUT&&!!map&&P.length>0&&state!=='menu'&&state!=='wmap';
+// 3rd person is always how this world starts. High view is only for right now, it is never remembered (Dad, Dec 28)
+const VW8={on:1,yaw:-HF,man:0,k:1,D:5,H:3,drag:null};
+// Lady Love's World and the Mirrorverse chapter (Dad, Dec 28)
+const v3ch=()=>room?.ch===8||room?.ch===6;
+const v3on=()=>!!VW8.on&&!!G&&game==='story'&&inCh()&&v3ch()&&!two&&!RD&&!CUT&&!!map&&P.length>0&&state!=='menu'&&state!=='wmap';
 const v3rot=(x,y)=>{if(!v3on())return[x,y];const c=Math.cos(VW8.yaw),s=Math.sin(VW8.yaw);return[-y*c-x*s,-y*s+x*c]};
 const v3raw=()=>[clamp(K('ArrowRight','ArrowLeft')+joy.dx+K('KeyD','KeyA'),-1,1),clamp(K('ArrowDown','ArrowUp')+joy.dy+K('KeyS','KeyW'),-1,1)];
 let rot8=0;const handV3=hand;hand=function(o,dt){rot8=o===P[0]&&o.ctl===0&&v3on()?1:0;try{return handV3(o,dt)}finally{rot8=0}};
@@ -5858,7 +5885,7 @@ function v3tick(dt){if(!v3on()||!(dt>0))return;const o=P[0],turn=(a,r)=>{const d
  const b=v3boss();if(b){if(!VW8.man)b.kind==='mb_c8g'?turn(-HF,2.4):dist(b,o)>70&&turn(Math.atan2(b.y-o.y,b.x-o.x),2.6);return}
  if(VW8.man||state!=='play')return;const[x,y]=v3raw();if(Math.abs(x)>.25)VW8.yaw+=x*(y>.4?.7:1.25)*dt;
  const f=foes.filter(f=>!f.dead&&dist(f,o)<270).sort((p,q)=>dist(p,o)-dist(q,o))[0];if(f){const a=Math.atan2(f.y-o.y,f.x-o.x);if(angD(a,VW8.yaw)>.75)turn(a,1.5)}}
-const enterV3=enter;enter=function(id,...a){const r=enterV3(id,...a);if(inCh()&&room.ch===8&&!RD&&map&&P[0]){const o=P[0],x=mw*24-o.x,y=mh*24-o.y;VW8.yaw=Math.abs(x)>Math.abs(y)+40?(x>0?0:Math.PI):y>60?HF:-HF;VW8.man=0;VW8.k=1}v3btn();return r};
+const enterV3=enter;enter=function(id,...a){const r=enterV3(id,...a);if(!(inCh()&&v3ch()))VW8.on=1;if(inCh()&&v3ch()&&!RD&&map&&P[0]){const o=P[0],x=mw*24-o.x,y=mh*24-o.y;VW8.yaw=Math.abs(x)>Math.abs(y)+40?(x>0?0:Math.PI):y>60?HF:-HF;VW8.man=0;VW8.k=1}v3btn();return r};
 // dragging: on a phone or tablet the right side of the screen turns the camera, with a mouse use the right button
 {const mx=e=>e.pointerType==='touch'?.0075:.0055;
  cv.addEventListener('pointerdown',e=>{if(state!=='play'||!v3on())return;const t=e.pointerType==='touch';if(t?!(e.clientX>innerWidth*.46):e.button!==2)return;if(t&&!touch){touch=true;show()}e.stopImmediatePropagation();e.preventDefault();VW8.drag={id:e.pointerId,x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch{}},true);
@@ -5866,8 +5893,8 @@ const enterV3=enter;enter=function(id,...a){const r=enterV3(id,...a);if(inCh()&&
  for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(VW8.drag?.id===e.pointerId){VW8.drag=null;e.stopImmediatePropagation()}},true);
  cv.addEventListener('contextmenu',e=>{if(v3on())e.preventDefault()})}
 $('pause').insertAdjacentHTML('beforebegin','<button id="vw8" hidden></button>');
-function v3btn(){const b=$('vw8'),h_=!(G&&game==='story'&&inCh()&&room?.ch===8&&!RD&&!two&&state!=='menu');if(b.hidden!==h_)b.hidden=h_;const t=VW8.on?'High view':'Hero view';if(b.textContent!==t)b.textContent=t}
-const v3flip=()=>{VW8.on=VW8.on?0:1;store('dd-v3',VW8.on);VW8.k=1;v3btn();G3?.cutTo?.();if(state==='play')say(VW8.on?'Behind your hero':'High view',1)};
+function v3btn(){const b=$('vw8'),h_=!(G&&game==='story'&&inCh()&&v3ch()&&!RD&&!two&&state!=='menu');if(b.hidden!==h_)b.hidden=h_;const t=VW8.on?'High view':'Hero view';if(b.textContent!==t)b.textContent=t}
+const v3flip=()=>{VW8.on=VW8.on?0:1;VW8.k=1;v3btn();G3?.cutTo?.();if(state==='play')say(VW8.on?'Behind your hero':'High view',1)};
 $('vw8').onclick=()=>{sound();v3flip();$('vw8').blur()};
 addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyV'&&state==='play'&&!$('vw8').hidden&&!BW?.on)v3flip()});
 const showV3=show;show=function(){showV3();v3btn()};
