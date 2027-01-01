@@ -1,5 +1,5 @@
 // ==== the game as its own app: no Claude, no internet. Play Together goes through the game's own server ====
-(()=>{const H=location,local=!window.DDWEB&&/^(localhost|127\.)/.test(H.hostname)||H.protocol==='file:',A=window.DDAPP={v:'1.10.0',local,file:H.protocol==='file:',web:!!window.DDWEB,info:null,at:null};
+(()=>{const H=location,local=!window.DDWEB&&/^(localhost|127\.)/.test(H.hostname)||H.protocol==='file:',A=window.DDAPP={v:'1.12.0',local,file:H.protocol==='file:',web:!!window.DDWEB,info:null,at:null};
 const LS={get(k){try{return localStorage.getItem(k)||''}catch{return''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}},kq=new URLSearchParams(H.search).get('k');if(kq&&/^[\w-]+$/.test(kq))LS.set('dd-key',kq);const K=()=>kq||LS.get('dd-key');{const s=new URLSearchParams(H.search).get('s');if(A.web&&s&&kq&&/^[\w.-]+\.ts\.net$/.test(s))LS.set('dd-fam','https://'+s+'/?k='+kq)}if(!A.web&&!local&&K())document.querySelector('link[rel=manifest]').href='app.webmanifest?k='+encodeURIComponent(K());A.link=()=>A.web?LS.get('dd-fam'):H.protocol==='https:'&&K()?H.origin+'/?k='+K():'';
 if((H.protocol==='https:'||A.web)&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const get=(u,ms=2500)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(t))};
